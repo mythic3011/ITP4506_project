@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="../resources/css/index.css" />
     <link href="../resources/css/index.css" rel="stylesheet" />
     <link rel="stylesheet" href="../resources/css/main.css">
+    <script src="../resources/js/pages/logout-page.js"></script>
 </head>
 <style>
     body {
@@ -75,19 +76,4 @@
     </div>
     </div>
 </body>
-<script>
-    window.onload = () => {
-        setTimeout(() => {
-            window.location.href = "../index.html";
-        }, 1500);
-    };
-    // clear all local storage
-    if (
-        document.referrer === "" ||
-        !document.referrer.includes(window.location.hostname)
-    ) {
-        // window.location.href = "index.html";
-    }
-</script>
-
 </html>
