@@ -1,14 +1,12 @@
-version: '3.9'
-
 services:
-  nginx:
-    image: nginx:1.21.6
+  desk:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     ports:
-      - "80:80"
-    volumes:
-      - ./prototype/resources/docker/nginx/:/etc/nginx/
-      - ./prototype/resources/docker/nginx/error/:/var/www/html/error/
-      - ./prototype/:/var/www/html
-networks:
-  default:
-    name: ITP4506_default
+      - "${PORT:-8080}:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      PROTO_ROOT: /app/prototype
+      DATA_DIR: /app/web/data
