@@ -6,9 +6,9 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./resources/docker/nginx/:/etc/nginx/
-      - ./resources/docker/nginx/error/:/var/www/html/error/
-      - ./:/var/www/html
+      - ./prototype/resources/docker/nginx/:/etc/nginx/
+      - ./prototype/resources/docker/nginx/error/:/var/www/html/error/
+      - ./prototype/:/var/www/html
 networks:
   default:
     name: ITP4506_default
