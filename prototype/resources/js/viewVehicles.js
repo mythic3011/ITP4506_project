@@ -165,13 +165,14 @@ document.addEventListener("DOMContentLoaded", function () {
         : parts.filter((part) => part.category === selectedCategory);
 
     // Populate the Product list
-    const filteredCategories = [
-      ...new Set(filteredParts.map((part) => part.category)),
-    ];
-    filteredCategories.forEach((category) => {
-      const categoryParts = filteredParts.filter(
-        (part) => part.category === category
-      );
+    const categoryPartsMap = new Map();
+    filteredParts.forEach((part) => {
+      if (!categoryPartsMap.has(part.category)) {
+        categoryPartsMap.set(part.category, []);
+      }
+      categoryPartsMap.get(part.category).push(part);
+    });
+    categoryPartsMap.forEach((categoryParts, category) => {
       if (categoryParts.length === 0) return; // Skip empty categories
 
       const categoryElement = document.createElement("div");

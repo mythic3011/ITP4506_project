@@ -97,13 +97,14 @@ function renderPopularModels(popularModels) {
 
 // Function to render monthly revenue chart
 function renderMonthlyRevenueChart(monthlyRevenue) {
+  const maxRevenue = Math.max(...monthlyRevenue.map((m) => m.revenue), 1);
   return `
     <div class="chart-card">
       <h3>Monthly Revenue</h3>
       <div class="revenue-chart">
         ${monthlyRevenue.map(({ month, revenue }) => `
           <div class="revenue-bar-container">
-            <div class="revenue-bar" style="height: ${(revenue / Math.max(...monthlyRevenue.map(m => m.revenue))) * 100}%;">
+            <div class="revenue-bar" style="height: ${(revenue / maxRevenue) * 100}%;">
               <span class="revenue-amount">$${revenue.toLocaleString()}</span>
             </div>
             <span class="month-label">${month}</span>
