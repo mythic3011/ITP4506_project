@@ -8,8 +8,16 @@ class ChatManager {
 
     initialize() {
         this.createChatInterface();
-        this.loadMessages();
         this.attachEventListeners();
+        this.loadMessages();
+        this.timer = setInterval(() => this.loadMessages(), 1000);
+    }
+
+    destroy() {
+        if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+        }
     }
 
     createChatInterface() {
@@ -141,9 +149,6 @@ class ChatManager {
         <div class="message-timestamp">${this.formatTimestamp(msg.timestamp)}</div>
       </div>
     `).join('');
-
-        this.attachEventListeners();
-        setInterval(() => this.loadMessages(), 1000);
     }
 
     formatMessage(text) {
