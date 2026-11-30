@@ -10,7 +10,7 @@
     "start": "node src/server.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "check:auth": "node scripts/check-auth.mjs",
-    "test": "node --test test/**/*.mjs"
+    "test": "node --test test/*.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
