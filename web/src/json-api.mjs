@@ -514,10 +514,11 @@ async function placeOrder(ctx, body) {
     return fail(400, "Address, financing, and payment are required");
   }
   const catalogUpgrades = upgradesOf(row.record);
+  const upgradeIndex = new Map(catalogUpgrades.map((u) => [`${u.group}:${u.name}`, u]));
   const chosen = [];
   const posted = Array.isArray(body.upgrades) ? body.upgrades : [];
   for (const value of posted) {
-    const item = catalogUpgrades.find((upgrade) => `${upgrade.group}:${upgrade.name}` === value);
+    const item = upgradeIndex.get(value);
     if (!item) return fail(400, "An upgrade is not on this car");
     chosen.push(item);
   }
@@ -715,6 +716,12 @@ async function policies(ctx) {
   if (!ctx.user.caps.managePolicies) query = query.where("user_id", "=", ctx.user.id);
   const rows = await query.execute();
   const claims = await ctx.db.selectFrom("claims").selectAll().execute();
+  const claimsByPolicy = new Map();
+  for (const claim of claims) {
+    const list = claimsByPolicy.get(claim.policy_id) ?? [];
+    list.push(claim);
+    claimsByPolicy.set(claim.policy_id, list);
+  }
   return ok({
     canManage: Boolean(ctx.user.caps.managePolicies),
     canClaim: Boolean(ctx.user.caps.claims),
@@ -723,8 +730,7 @@ async function policies(ctx) {
       status: row.status,
       annualCents: row.annual_cents,
       record: parseJson(row.record),
-      claims: claims
-        .filter((claim) => claim.policy_id === row.id)
+      claims: (claimsByPolicy.get(row.id) ?? [])
         .map((claim) => ({
           id: claim.id,
           status: claim.status,

@@ -755,9 +755,10 @@ export async function createApp(overrides = {}) {
       return go(`/checkout?vehicle=${row.id}`, "Address, financing, and payment are required", "error");
     }
     const catalogUpgrades = upgradesOf(row.record);
+    const upgradeIndex = new Map(catalogUpgrades.map((u) => [`${u.group}:${u.name}`, u]));
     const chosen = [];
     for (const value of body.getAll("upgrade")) {
-      const item = catalogUpgrades.find((upgrade) => `${upgrade.group}:${upgrade.name}` === value);
+      const item = upgradeIndex.get(value);
       if (!item) return go(`/checkout?vehicle=${row.id}`, "An upgrade is not on this car", "error");
       chosen.push(item);
     }
@@ -948,13 +949,19 @@ export async function createApp(overrides = {}) {
     if (!ctx.user.caps.managePolicies) query = query.where("user_id", "=", ctx.user.id);
     const rows = await query.orderBy("id", "desc").execute();
     const claims = await ctx.db.selectFrom("claims").selectAll().execute();
+    const claimsByPolicy = new Map();
+    for (const claim of claims) {
+      const list = claimsByPolicy.get(claim.policy_id) ?? [];
+      list.push(claim);
+      claimsByPolicy.set(claim.policy_id, list);
+    }
     const body = rows
       .map((row) => {
         const record = parseJson(row.record);
         const status = ctx.user.caps.managePolicies
           ? `<form method="post" action="/policies/${row.id}">${hidden(ctx.token)}<select name="status">${options(ctx.catalog.policyStatuses, row.status)}</select><button type="submit">Update</button></form>`
           : esc(row.status);
-        const mine = claims.filter((claim) => claim.policy_id === row.id);
+        const mine = claimsByPolicy.get(row.id) ?? [];
         const claimForm = ctx.user.caps.claims
           ? `<form method="post" action="/claims">${hidden(ctx.token)}<input type="hidden" name="policy" value="${row.id}">
               ${field("Incident date", `<input name="incident" type="date" required>`)}
