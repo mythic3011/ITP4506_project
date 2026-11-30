@@ -3,12 +3,12 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { timingSafeEqual } from "node:crypto";
-import { loadConfig } from "./config.mjs";
-import { loadLayout, accountCaps, homeFor, openRoles, registrationRole } from "./discover.mjs";
-import { loadCatalog, quoteView } from "./catalog.mjs";
-import { loadQuoteRules, reservePrice } from "./quote.mjs";
-import { loadTradeIn, tradeInValue } from "./tradein.mjs";
-import { openDatabase, migrate, seed, parseJson, asJson, counts, insertUser, replacePassword } from "./db.mjs";
+import { accountCaps, homeFor, openRoles, registrationRole } from "./discover.mjs";
+import { quoteView } from "./catalog.mjs";
+import { reservePrice } from "./quote.mjs";
+import { tradeInValue } from "./tradein.mjs";
+import { parseJson, asJson, counts, insertUser, replacePassword } from "./db.mjs";
+import { bootstrap } from "./bootstrap.mjs";
 import {
   hashPassword,
   verifyPassword,
@@ -177,15 +177,8 @@ async function userByEmail(db, email) {
 }
 
 export async function createApp(overrides = {}) {
-  const config = loadConfig(overrides);
-  const layout = loadLayout(config.protoRoot);
-  const catalog = loadCatalog(config.protoRoot, layout);
-  const rules = loadQuoteRules(config.protoRoot);
-  const trade = loadTradeIn(config.protoRoot);
-  const db = await openDatabase(config.dataDir);
-  await migrate(db);
-  await seed(db, catalog);
-  const quotes = quoteView(catalog);
+  const deps = await bootstrap(overrides);
+  const { config, layout, catalog, rules, trade, db, quotes } = deps;
 
   async function currentUser(req) {
     const sid = readCookie(req.headers.cookie, "sid");
