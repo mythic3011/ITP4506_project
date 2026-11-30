@@ -3,6 +3,7 @@ import { getVehicles } from '../services/vehicles.js';
 import { renderPageLayout, renderEmptyState } from '../components/layout/PageLayout.js';
 import { renderVehicleCard } from '../components/vehicles/VehicleCard.js';
 import { renderVehicleFilters } from '../components/vehicles/VehicleFilters.js';
+import { debounce } from '../utils/debounce.js';
 
 export function renderVehicles() {
   const vehicles = getVehicles();
@@ -34,7 +35,7 @@ export function renderVehicles() {
 }
 
 function initVehicleHandlers() {
-  $('#searchInput').on('input', debounceSearch);
+  $('#searchInput').on('input', debounce(debounceSearch, 250));
   $('.filter-select').on('change', applyFilters);
   $('.purchase-btn').on('click', function() {
     const vehicleId = $(this).data('vehicle-id');

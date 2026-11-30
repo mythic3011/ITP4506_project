@@ -2,6 +2,14 @@ document.addEventListener("DOMContentLoaded", function () {
   let Vehicless = [];
   let categoryHashMap = {};
 
+  const debounce = (fn, wait = 250) => {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), wait);
+    };
+  };
+
   function createCategoryHashMap() {
     // Create a hash map for category names based on json data get the vehicles band
     const vehicles = getVehicles();
@@ -80,9 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Search functionality
   document
     .getElementById("VehiclesSearch")
-    .addEventListener("input", function () {
-      applyFiltersAndSort();
-    });
+    .addEventListener("input", debounce(applyFiltersAndSort));
 
   function replace(nun) {
     return nun.replace(":", "");

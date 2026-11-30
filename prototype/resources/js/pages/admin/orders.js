@@ -4,6 +4,7 @@ import { filterOrders, getOrderStats } from '../../services/admin/orders/orderFi
 import { renderOrderList, initOrderListeners } from '../../components/admin/orders/OrderList.js';
 import { renderOrderStats } from '../../components/admin/orders/OrderStats.js';
 import { renderOrderFilters } from '../../components/admin/orders/OrderFilters.js';
+import { debounce } from '../../utils/debounce.js';
 
 export function renderOrders() {
   const orders = getOrders();
@@ -49,7 +50,7 @@ export function renderOrders() {
   initViewControls();
 
   // Initialize search and filter functionality
-  $('#orderSearch').on('input', debounceSearch);
+  $('#orderSearch').on('input', debounce(debounceSearch, 250));
   $('#statusFilter').on('change', filterOrdersByStatus);
 }
 

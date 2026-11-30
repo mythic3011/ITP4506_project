@@ -177,7 +177,14 @@
             this.discountForm.addEventListener('submit', (e) => this.handleFormSubmit(e));
     
             // Filter events
-            this.searchInput.addEventListener('input', () => this.filterDiscounts());
+            const debounce = (fn, wait = 200) => {
+                let timeout;
+                return (...args) => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => fn(...args), wait);
+                };
+            };
+            this.searchInput.addEventListener('input', debounce(() => this.filterDiscounts()));
             this.statusFilter.addEventListener('change', () => this.filterDiscounts());
             this.typeFilter.addEventListener('change', () => this.filterDiscounts());
     

@@ -29,7 +29,14 @@ class OrderRecordUI {
 
     attachEventListeners() {
         // Filter events
-        this.searchInput.addEventListener('input', () => this.filterOrders());
+        const debounce = (fn, wait = 200) => {
+            let timeout;
+            return (...args) => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => fn(...args), wait);
+            };
+        };
+        this.searchInput.addEventListener('input', debounce(() => this.filterOrders()));
         this.statusFilter.addEventListener('change', () => this.filterOrders());
         this.dateFilter.addEventListener('change', () => this.filterOrders());
 

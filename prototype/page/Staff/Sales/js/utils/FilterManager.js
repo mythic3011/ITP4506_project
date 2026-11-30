@@ -9,10 +9,18 @@ export class FilterManager {
     }
 
     attachEventListeners() {
-        this.searchInput.addEventListener('input', () => this.applyFilters());
-        this.typeFilter.addEventListener('change', () => this.applyFilters());
-        this.fuelFilter.addEventListener('change', () => this.applyFilters());
-        this.yearFilter.addEventListener('change', () => this.applyFilters());
+        const debounce = (fn, wait = 200) => {
+            let timeout;
+            return (...args) => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => fn(...args), wait);
+            };
+        };
+        const run = debounce(() => this.applyFilters());
+        this.searchInput.addEventListener('input', run);
+        this.typeFilter.addEventListener('change', run);
+        this.fuelFilter.addEventListener('change', run);
+        this.yearFilter.addEventListener('change', run);
     }
 
     initializeFilters(vehicles) {
