@@ -1,58 +1,59 @@
 import {toggleDarkMode, setInitialDarkMode} from './module/darkMode.js';
 import {updatePageLanguage} from './module/language.js';
-import {initRouter} from './router.js';
-import {initAuth} from './services/auth.js';
-import {initializeMockData} from './services/admin/mockData.js';
-import {initTheme} from './services/theme.js';
 
-$(document).ready(async () => {
+document.addEventListener('DOMContentLoaded', async () => {
     try {
-        await initAuth();
-        initTheme();
-        initRouter();
-
+        const auth = await import('./services/auth.js');
+        const theme = await import('./services/theme.js');
+        const router = await import('./router.js');
+        await auth.initAuth();
+        theme.initTheme();
+        router.initRouter();
         console.log("Main.js loaded");
     } catch (error) {
         console.error('Error initializing application:', error);
     }
 });
 
+function byId(id) {
+    return document.getElementById(id);
+}
 
 export function initializeMain() {
-    const $ = id => document.getElementById(id);
-    // Dark mode
     setInitialDarkMode();
-    $('darkModeToggle').addEventListener('click', toggleDarkMode);
+    byId('darkModeToggle')?.addEventListener('click', toggleDarkMode);
 
-    // Mobile menu
-    const mobileMenuButton = $('mobile-menu-button');
-    const navbar = $('navbar-default');
-
-    function toggleMobileMenu() {
-        navbar.classList.toggle('hidden');
+    const mobileMenuButton = byId('mobile-menu-button');
+    const navbar = byId('navbar-default');
+    if (mobileMenuButton && navbar) {
+        mobileMenuButton.addEventListener('click', () => {
+            navbar.classList.toggle('hidden');
+        });
     }
 
-    mobileMenuButton.addEventListener('click', toggleMobileMenu);
-
-    // Language
-    const languageSelect = $("language");
-    if (languageSelect) {
-        const savedLanguage = localStorage.getItem("language") || "en";
+    const languageSelect = byId('language');
+    const languageMap = globalThis.languageMap;
+    if (languageSelect && languageMap) {
+        const savedLanguage = localStorage.getItem('language') || 'en';
         languageSelect.value = savedLanguage;
-        updatePageLanguage(savedLanguage, languageMap); // Assuming languageMap is defined globally
+        updatePageLanguage(savedLanguage, languageMap);
 
-        languageSelect.addEventListener("change", function () {
+        languageSelect.addEventListener('change', function () {
             const selectedLanguage = this.value;
-            localStorage.setItem("language", selectedLanguage);
+            localStorage.setItem('language', selectedLanguage);
             updatePageLanguage(selectedLanguage, languageMap);
         });
     }
 
-    // Logout functionality
-    $('logoutButton').addEventListener('click', logout);
+    byId('logoutButton')?.addEventListener('click', logout);
 
-    // Store the current page in the history array
-    const historyArr = JSON.parse(sessionStorage.getItem('pageHistory')) || [];
+    let historyArr = [];
+    try {
+        const stored = JSON.parse(sessionStorage.getItem('pageHistory'));
+        if (Array.isArray(stored)) historyArr = stored;
+    } catch (error) {
+        console.error('Error reading page history:', error);
+    }
     historyArr.push(window.location.href);
     sessionStorage.setItem('pageHistory', JSON.stringify(historyArr));
 }

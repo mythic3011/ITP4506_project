@@ -54,7 +54,13 @@ class ChatManager {
         const orderId = urlParams.get('id');
         const storedMessages = localStorage.getItem(`chat-messages-${orderId}`);
         if (storedMessages) {
-            this.messages = JSON.parse(storedMessages);
+            try {
+                const parsed = JSON.parse(storedMessages);
+                this.messages = Array.isArray(parsed) ? parsed : [];
+            } catch (error) {
+                console.error('Error reading chat messages:', error);
+                this.messages = [];
+            }
             this.renderMessages();
         }
 
@@ -111,24 +117,34 @@ class ChatManager {
         if (message) {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('id');
-            const pendingInsurance = JSON.parse(localStorage.getItem(`pendingInsurance-${orderId}`));
+            let pendingInsurance = null;
+            try {
+                pendingInsurance = JSON.parse(localStorage.getItem(`pendingInsurance-${orderId}`));
+            } catch (error) {
+                console.error('Error reading pending insurance:', error);
+            }
+            const customerEmail = pendingInsurance?.Save_selected_option_3?.mainDriver?.email;
+            if (!customerEmail) {
+                console.error('Cannot send: pending insurance is missing');
+                return;
+            }
 
             const newMessage = {
                 text: message,
                 timestamp: new Date().toISOString(),
                 sender: 'staff',
                 staffEmail: 'staff@lmc.com',
-                customerEmail: pendingInsurance.Save_selected_option_3.mainDriver.email
+                customerEmail
             };
 
             this.messages.push(newMessage);
             this.saveMessages();
             this.renderMessages();
 
-            // Reset textarea
             textarea.value = '';
             textarea.style.height = 'auto';
-            this.chatContainer.querySelector('button').disabled = true;
+            const sendBtn = this.chatContainer.querySelector('#sendBtn');
+            if (sendBtn) sendBtn.disabled = true;
             textarea.focus();
         }
     }
