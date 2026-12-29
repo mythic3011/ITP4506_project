@@ -1,25 +1,39 @@
-# Legend Motor desk
+# Node service and React desk
 
-The React client lives in `../client` and is served by this process. HTML routes stay on `app.handle` for the prototype contract. The static site is `../prototype` (`page/`, `resources/`, and the root HTML). `PROTO_ROOT` defaults to that directory.
+The service owns authentication, the API and local persistence. It serves the React desk from `../client` and keeps the HTML routes under `../prototype` available. The prototype's `resources/js/main.js` initializes shared controls; its retired SPA router is not part of the running desk.
 
-The showroom is built around the window sticker: paper plate, slate band, vermillion price. Display type is Fraunces. Interface type is Inter.
+## Run locally
 
-```bash
-cd web
-mise trust
-pnpm install
-pnpm db:migrate
-pnpm dev
+From the repository root:
+
+```sh
+npm ci --prefix web
+npm ci --prefix client
+npm --prefix web run db:migrate
+npm --prefix web run dev
 ```
 
-`pnpm dev` serves the React app and the API on port 8080. With `client/node_modules` present it uses Vite in this process. Otherwise it serves `client/dist`. `LEGEND_CLIENT=off` skips the client. `LEGEND_CLIENT=dist` forces the build. Defaults are port 8080, `web/data`, `../prototype`, and `127.0.0.1`.
+The default address is `http://127.0.0.1:8080`. With client dependencies installed, development uses Vite in the service process. For a static client build, run `npm --prefix web run client:build` and set `LEGEND_CLIENT=dist` when starting the service. Set `LEGEND_CLIENT=off` to serve only the service and prototype routes.
 
-`PORT`, `DATA_DIR`, `PROTO_ROOT`, and `HOST` come from the environment.
+## Configuration
 
-`pnpm check:auth` fails if `src/` compares a role with `===` or quotes a role name from `redirectUser`.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HOST` | `127.0.0.1` | Listen address |
+| `PORT` | `8080` | HTTP port |
+| `DATA_DIR` | `web/data` | Local database directory |
+| `PROTO_ROOT` | `prototype` | HTML prototype and catalog root |
+| `LEGEND_CLIENT` | `auto` | Select Vite, the built client or no client |
 
-This sandbox could not lock a pnpm store (`ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`), so the installed tree came from `npm install` and `package-lock.json`. Prefer pnpm where the store is writable.
+For Docker, run `docker compose up --build` from the repository root. The Compose service listens on port 8080 inside the container. Set `PORT` to change the host port.
 
-```bash
-docker build -f web/Dockerfile .
+## Checks
+
+```sh
+npm --prefix web run check:auth
+npm --prefix web run check:prototype
+npm --prefix web test
+npm --prefix web run client:build
 ```
+
+See the [capture guide](../docs/capture.md) for sample data and photo readiness checks.

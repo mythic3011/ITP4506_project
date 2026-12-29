@@ -1,46 +1,32 @@
-# ITP4506 Project
+# Legend Motor
 
-Three directories: [`client/`](web/README.md) is the React desk, [`web/`](web/README.md) serves that desk and the API on one port, [`prototype/`](prototype/) is the static site the desk still reads.
+Legend Motor is a vehicle sales and insurance desk. The React client and Node service support browsing the showroom, saving vehicles, and managing orders and policies. The HTML prototype remains available alongside the desk.
 
-## Death line of the project
+![Vehicle detail with plans and test drive form](docs/media/vehicle-detail.png)
 
-1. Prototype 1 (01-11-2024)
-2. Prototype 2 (02-12-2024)
-3. Report (02-12-2024)
+[Watch the showroom and wishlist demo](docs/media/showroom-demo.mp4) · [Captions](docs/media/showroom-demo.vtt) · [Order options screenshot](docs/media/order-options.png)
 
-<!-- ## limitations of the project
+## Quick start
 
-- NO CSS framework
-- NO javascript framework -->
+Use Node.js 24.20.0, as pinned in `web/mise.toml`.
 
-## Account Requirement
+```sh
+npm ci --prefix web
+npm ci --prefix client
+npm --prefix web run db:migrate
+npm --prefix web run dev
+```
 
-> Account 3 for register and login
+Open `http://127.0.0.1:8080`. The service seeds its local database on first use. Create a sample account through the registration page if needed. For an isolated database, set `DATA_DIR` to a new directory before starting the service.
 
-## Vehicle Ordering Process
+## Navigate the project
 
-### Extra function for the Vehicle Ordering System
+| Area | Purpose |
+| --- | --- |
+| [React client](client/src/) | Showroom, wishlist, orders and insurance screens |
+| [Node service](web/README.md) | API, authentication, configuration and checks |
+| [HTML prototype](prototype/) | Original pages, catalog and shared controls |
+| [Capture guide](docs/capture.md) | Record a repeatable demo with isolated sample data |
+| [Assignment notes](docs/assignment.md) | Original module requirements and milestones |
 
-## Vehicle Insurance Process
-
-### Extra function for the Vehicle Insurance System
-
-## Docs
-
-1. System Documentation (40%)
-   A. Driving Question (5%)
-   How does good HCI design help Legend Motor vehicle system improve user satisfaction, and what advantages does it bring? (250 words)
-   B. User Analysis (15%)
-   Include the following areas of research before coding:
-
-- User Characteristics
-- Techniques for observing and listening to users
-- Environment Analysis
-- Recruiting Users
-- Task Analysis (HTA)
-  C. Web Design Concepts (20%)
-  Describe how you employ web design concepts learned in the module and implement them in your project. Capture relevant screen layouts for illustration. Discuss design principles such as mental model, affordance, content organization, visual organization, and navigation design.
-
-2. Prototype (50%)
-   Create the prototype in HTML format. List all pre-created usernames and passwords in a text file named `USERS.TXT`. Database design/implementation will not be counted in the marking scheme. Use JSON files or hardcode some data for demonstration purposes.
-3. Presentation and Demonstration (10%)
+For a container build, run `docker compose up --build` from the repository root. See the [service guide](web/README.md) for configuration and verification commands.
