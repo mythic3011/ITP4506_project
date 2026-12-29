@@ -3,10 +3,16 @@ $(document).ready(async function () {
 
   const vehicleListContainer = $("#VehicleList");
   const noVehiclesMessage = $("#noVehiclesMessage");
+  const vehicleType = $("#VehicleType");
 
   await fetchVehicles();
-  setupEventListeners();
-  renderVehicles(vehicles);
+  const bodyTypes = new Set(vehicles.map(({ carType }) => carType).filter(Boolean));
+  for (const type of bodyTypes) {
+    vehicleType.append($("<option>", { value: type, text: type }));
+  }
+  $("#VehicleSorting").add(vehicleType).on("change", applyFiltersAndSort);
+  $("#VehicleSearch").on("input", applyFiltersAndSort);
+  applyFiltersAndSort();
 
   async function fetchVehicles() {
     try {
@@ -16,6 +22,8 @@ $(document).ready(async function () {
         id: vehicle.id,
         make: vehicle.make,
         model: vehicle.model,
+        carType: vehicle.carType,
+        fuelType: vehicle.fuelType,
         year: vehicle.year,
         price: vehicle.price,
         images: vehicle.images || [],
@@ -48,22 +56,17 @@ $(document).ready(async function () {
     }
   }
 
-  function setupEventListeners() {
-    $("#VehicleSorting").on("change", applyFiltersAndSort);
-    $("#VehicleSearch").on("input", applyFiltersAndSort);
-  }
-
   function applyFiltersAndSort() {
-    const searchTerm = $("#VehicleSearch").val().toLowerCase();
+    const searchTerm = $("#VehicleSearch").val().trim().toLowerCase();
+    const type = vehicleType.val();
     const sortBy = $("#VehicleSorting").val();
-    let filteredVehicles = vehicles.filter(
-      (vehicle) =>
-        vehicle.make.toLowerCase().includes(searchTerm) ||
-        vehicle.id.toString().includes(searchTerm),
-    );
+    const filteredVehicles = vehicles.filter((vehicle) => {
+      const name = `${vehicle.make} ${vehicle.model}`.toLowerCase();
+      const matchesSearch = name.includes(searchTerm) || String(vehicle.id).includes(searchTerm);
+      return matchesSearch && (!type || vehicle.carType === type);
+    });
 
-    filteredVehicles = sortVehicles(filteredVehicles, sortBy);
-    renderVehicles(filteredVehicles);
+    renderVehicles(sortVehicles(filteredVehicles, sortBy));
   }
 
   function sortVehicles(vehiclesList, sortBy) {
@@ -72,6 +75,8 @@ $(document).ready(async function () {
         return vehiclesList.sort((a, b) => a.price - b.price);
       case "Price-High-to-Low":
         return vehiclesList.sort((a, b) => b.price - a.price);
+      case "make":
+        return vehiclesList.sort((a, b) => a.make.localeCompare(b.make));
       default:
         return vehiclesList;
     }
@@ -117,31 +122,23 @@ $(document).ready(async function () {
     sliderContainer.append(prevButton, nextButton);
 
     const slidesContainer = $('<div class="slides relative"></div>');
-    const fallbackSvg =
-      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=500";
+    const fallbackImage = "../../../resources/image/Car/fallback.jpg";
+    const images = vehicle.images.length ? vehicle.images : [{ url: fallbackImage }];
 
-    if (Array.isArray(vehicle.images) && vehicle.images.length > 0) {
-      vehicle.images.forEach((url, index) => {
-        const img = $(
-          `<img src="${vehicle.images[index].url}" alt="${vehicle.make} ${vehicle.model}" class="slide${index === 0 ? "" : " hidden"} rounded-lg transition-opacity duration-300">`,
-        );
-        img.on("error", () => img.attr("src", fallbackSvg));
-        slidesContainer.append(img);
+    images.forEach(({ url }, index) => {
+      const img = $("<img>", {
+        alt: `${vehicle.make} ${vehicle.model}`,
+        class: `slide${index === 0 ? "" : " hidden"} rounded-lg transition-opacity duration-300`,
       });
-    } else {
-      const fallbackImg = $(
-        `<img src="${fallbackSvg}" alt="Fallback image for ${vehicle.make} ${vehicle.model}" class="slide rounded-lg transition-opacity duration-300">`,
-      );
-      slidesContainer.append(fallbackImg);
-    }
+      img.one("error", () => img.attr("src", fallbackImage));
+      img.attr("src", url || fallbackImage);
+      slidesContainer.append(img);
+    });
 
     sliderContainer.append(slidesContainer);
 
     const indicators = $('<div class="flex justify-center mt-2"></div>');
-    const numberOfSlides =
-      vehicle.images.length > 0 ? vehicle.images.length : 1;
-
-    for (let index = 0; index < numberOfSlides; index++) {
+    for (let index = 0; index < images.length; index++) {
       const indicator = $(
         `<span class="indicator w-3 h-3 bg-gray-400 rounded-full mx-1 cursor-pointer" data-index="${index}"></span>`,
       );
@@ -177,6 +174,8 @@ $(document).ready(async function () {
       }
     }
 
+    appendSpecification(descriptionList, "Body type", vehicle.carType);
+
     if (vehicle.specifications) {
       appendSpecification(
         descriptionList,
@@ -209,23 +208,13 @@ $(document).ready(async function () {
 
     content.append(descriptionList);
 
-    const addToWishListButton = $(
-      '<button class="mb-4 mt-2 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition duration-200">Add to Wishlist</button>',
-    );
-
-    addToWishListButton.val(vehicle.id);
-
-    addToWishListButton.on("click", () => {
-      addToWishListButton.text("Added to Wishlist");
-      addToWishListButton
-        .removeClass("bg-blue-500 hover:bg-blue-700")
-        .addClass(
-          "bg-green-500 hover:bg-green-700 px-4 py-2 pt-2 pb-2 rounded-lg text-white font-bold",
-        );
-      window.location.href = `ViewDetailsNRequest.html?id=${addToWishListButton.val()}`;
+    const detailsLink = $("<a>", {
+      href: `ViewDetailsNRequest.html?id=${encodeURIComponent(vehicle.id)}`,
+      text: "View details",
+      class: "mb-4 mt-2 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition duration-200",
     });
 
-    content.append(addToWishListButton);
+    content.append(detailsLink);
     card.append(content);
 
     let slideIndex = 0;

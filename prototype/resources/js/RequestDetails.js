@@ -106,6 +106,10 @@ function renderVehicle(vehicle) {
         text: 'Add to Wishlist',
         id: "addToWishlist-button"
     });
+    backButton.on('click', () => {
+        window.location.href = './ViewVehicles.html';
+    });
+    wishlistButton.on('click', () => addToWishlist(vehicle, wishlistButton));
     ButtonContainer.append(backButton, wishlistButton);
     mainDiv.append(ButtonContainer);
     container.append(mainDiv);
@@ -128,16 +132,15 @@ function createImageSlider(images) {
 
     const slidesContainer = $('<div>', {class: 'slides'});
 
-    const fallbackImageUrl = '../../../resources/image/car/fallback.jpg';
+    const fallbackImageUrl = '../../../resources/image/Car/fallback.jpg';
 
     if (Array.isArray(images)) {
         images.forEach((url, index) => {
-            console.log(url);
             const img = $('<img>', {
-                src: url, alt: "Vehicle Image", class: `slide${index === 0 ? '' : ' hidden'}`, width: 750, height: 500
-            }).on('error', function () {
+                alt: "Vehicle Image", class: `slide${index === 0 ? '' : ' hidden'}`, width: 750, height: 500
+            }).one('error', function () {
                 $(this).attr('src', fallbackImageUrl);
-            });
+            }).attr('src', url || fallbackImageUrl);
             slidesContainer.append(img);
         });
     } else {
@@ -390,29 +393,27 @@ function updateTotalPrice() {
     }
 }
 
-function addToWishlist(vehicle) {
-    // Retrieve existing wishlist from local storage or initialize an empty array
-    let wishlistItems = JSON.parse(localStorage.getItem('LMC_WishList')) || [];
-    console.log(wishlistItems);
+function addToWishlist(vehicle, button) {
     // Check if a color is selected
     const selectedColor = $('input[name="colorOption"]:checked').val();
     if (!selectedColor) {
-        alert('Please select a color for your vehicle', 'error');
+        alert('Please select a color for your vehicle');
         return;
     }
 
-    // Check if the vehicle is already in the wishlist
-    const existingItem = wishlistItems.find(item => item.id === vehicle.id);
-    if (existingItem) {
-        alert('This vehicle is already in your wishlist Now help you to redirect to Wishlist page', 'info');
-        // set the addToWishlist-button to disabled and set its text to "Added to Wishlist"
-        $('#addToWishlist-button').prop('disabled', true);
-        $('#addToWishlist-button').text('Added to Wishlist');
-        $('#addToWishlist-button').removeClass('bg-green-500');
-        $('#addToWishlist-button').addClass('bg-red-500');
-    setTimeout(() => {
+    let wishlistItems;
+    try {
+        wishlistItems = JSON.parse(localStorage.getItem('LMC_WishList') ?? '[]');
+        if (!Array.isArray(wishlistItems)) throw new Error('Invalid wishlist');
+    } catch {
+        alert('The wishlist could not be loaded.');
+        return;
+    }
+
+    if (wishlistItems.some(item => item?.id === vehicle.id)) {
+        button.prop('disabled', true);
+        alert('This vehicle is already in your wishlist.');
         window.location.href = './Wishlist.html';
-    }, 1000);
         return;
     }
 
@@ -462,28 +463,17 @@ function addToWishlist(vehicle) {
     // Add new item to wishlist
     wishlistItems.push(wishlistItem);
 
-    // Save updated wishlist back to local storage
-    localStorage.setItem('LMC_WishList', JSON.stringify(wishlistItems));
+    try {
+        localStorage.setItem('LMC_WishList', JSON.stringify(wishlistItems));
+    } catch {
+        alert('The vehicle could not be saved to your wishlist.');
+        return;
+    }
 
-    alert('Vehicle added to your wishlist!', 'success');
-
-    alert('Redirecting to Wishlist page...', 'info');
-
-    setTimeout(() => {
-        window.location.href = './Wishlist.html';
-    }, 1000);
+    button.prop('disabled', true);
+    alert('Vehicle added to your wishlist!');
+    window.location.href = './Wishlist.html';
 }
-
-
-$(document).on('click', '.bg-green-500', function () {
-    addToWishlist(CurrentVehicleData);
-});
-
-// Back button onClick event
-$(document).on('click', '.bg-blue-500', function () {
-    alert('Redirecting to Home page...', 'info');
-    window.location.href = './ViewVehicles.html';
-});
 
 let notificationTimeout;
 

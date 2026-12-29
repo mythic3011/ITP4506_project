@@ -5,7 +5,7 @@
     "model": "Jetta",
     "modelCode": "Jd122",
     "manufacturingYear": 2022,
-    "carType": "SUV",
+    "carType": "Sedan",
     "fuelType": "Gasoline",
     "year": 2012,
     "specifications": {
@@ -125,7 +125,7 @@
     "model": "Equinox",
     "modelCode": "Xk614",
     "manufacturingYear": 2021,
-    "carType": "Truck",
+    "carType": "SUV",
     "fuelType": "Diesel",
     "year": 2016,
     "specifications": {
@@ -245,7 +245,7 @@
     "model": "RAV4",
     "modelCode": "ur664",
     "manufacturingYear": 2023,
-    "carType": "Sedan",
+    "carType": "SUV",
     "fuelType": "Gasoline",
     "year": 2019,
     "specifications": {
@@ -449,7 +449,7 @@
     "model": "Z4",
     "modelCode": "Tb186",
     "manufacturingYear": 2021,
-    "carType": "Sedan",
+    "carType": "Roadster",
     "fuelType": "Gasoline",
     "year": 2011,
     "specifications": {
@@ -549,7 +549,7 @@
     "model": "F-150",
     "modelCode": "Bl273",
     "manufacturingYear": 2021,
-    "carType": "SUV",
+    "carType": "Truck",
     "fuelType": "Gasoline",
     "year": 2013,
     "specifications": {
@@ -667,7 +667,7 @@
     "model": "GLA",
     "modelCode": "aK200",
     "manufacturingYear": 2023,
-    "carType": "Truck",
+    "carType": "SUV",
     "fuelType": "Gasoline",
     "year": 2015,
     "specifications": {
@@ -775,7 +775,7 @@
     "model": "E-Class",
     "modelCode": "xo954",
     "manufacturingYear": 2021,
-    "carType": "Truck",
+    "carType": "Sedan",
     "fuelType": "Diesel",
     "year": 2014,
     "specifications": {

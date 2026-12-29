@@ -233,9 +233,16 @@ export function ShowroomPage() {
   const fuel = params.get("fuel") ?? "";
   useEffect(() => {
     if (!gate.allowed) return;
+    let active = true;
+    setError("");
     api(`/api/showroom?type=${encodeURIComponent(type)}&fuel=${encodeURIComponent(fuel)}`)
-      .then(setData)
-      .catch((err) => setError(err.message));
+      .then((result) => {
+        if (active) setData({ ...result, queryType: type, queryFuel: fuel });
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      });
+    return () => { active = false; };
   }, [gate.allowed, type, fuel]);
   if (!gate.allowed) return <Denied signedIn={gate.signedIn} />;
   return (
@@ -267,7 +274,7 @@ export function ShowroomPage() {
         <button type="submit">Filter</button>
       </form>
       <div className="plates">
-        {(data?.cars ?? []).map((car) => (
+        {(data?.queryType === type && data?.queryFuel === fuel ? data.cars : []).map((car) => (
           <Plate
             key={car.id}
             car={car}
@@ -289,6 +296,7 @@ export function VehiclePage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setLocal] = useState("");
+  const [wishPending, setWishPending] = useState(false);
   useEffect(() => {
     api(`/api/vehicles/${id}`)
       .then(setData)
@@ -314,14 +322,19 @@ export function VehiclePage() {
             <button
               className="secondary"
               type="button"
+              disabled={wishPending}
               onClick={async () => {
+                setWishPending(true);
+                setLocal("");
                 const next = await submit(setError, () =>
                   api("/api/wishlist", { method: "POST", body: { vehicle: car.id } }),
                 );
+                setWishPending(false);
                 if (!next) return;
                 setLocal(next.notice);
-                setNotice(next.notice);
-                setData({ ...data, wished: next.wished });
+                setData((current) =>
+                  current?.car.id === car.id ? { ...current, wished: next.wished } : current,
+                );
               }}
             >
               {data.wished ? "Remove from wishlist" : "Save to wishlist"}
