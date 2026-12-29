@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Install service dependencies
+        run: npm ci --prefix web
+      - name: Install client dependencies
+        run: npm ci --prefix client
+      - name: Check authentication
+        run: npm --prefix web run check:auth
+      - name: Run service tests
+        run: npm --prefix web test
+      - name: Build client
+        run: npm --prefix web run client:build
